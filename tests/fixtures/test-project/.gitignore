@@ -1,0 +1,21 @@
+# Test .gitignore file
+
+# Build outputs
+bin/
+obj/
+*.dll
+*.exe
+
+# IDE
+.vscode/
+.idea/
+
+# Secrets
+secrets.json
+.env*
+
+# Node modules
+node_modules/
+
+# Logs
+*.log

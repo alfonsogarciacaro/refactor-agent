@@ -1,0 +1,129 @@
+# CodeMod Agent Configuration Example
+# Copy this to .codemod-agent.yml and customize for your project
+
+# LLM Configuration
+llm:
+  # Your LLM endpoint (OpenAI-compatible API)
+  endpoint: "https://api.company.com/v1/chat/completions"
+
+  # Model to use
+  model: "gpt-4"
+
+  # API key (use environment variable for security)
+  apiKey: "${CODEMOD_AGENT_API_KEY}"
+
+  # Optional: Temperature (0.0 - 1.0, default: 0.7)
+  temperature: 0.7
+
+  # Optional: Max tokens per response (default: 4000)
+  maxTokens: 4000
+
+  # Optional: Request timeout in milliseconds (default: 60000)
+  timeout: 60000
+
+  # Optional: Max retries on failure (default: 3)
+  maxRetries: 3
+
+# Project Settings
+project:
+  # Project root directory (. for current directory)
+  root: "."
+
+  # File patterns to include in conversion
+  include:
+    - "**/*.cs"           # C# files
+    - "**/*.csproj"       # Project files
+    # - "**/*.config"     # Config files (uncomment if needed)
+
+  # File patterns to exclude
+  exclude:
+    - "**/bin/**"         # Build output
+    - "**/obj/**"         # Intermediate files
+    - "**/packages/**"    # NuGet packages
+    - "**/.vs/**"         # Visual Studio files
+    - "**/TestResults/**" # Test results
+
+# Security Configuration
+security:
+  sandbox:
+    # Enable sandbox security (recommended: true)
+    enabled: true
+
+    # Allowed paths (agent can only access these)
+    allowedPaths:
+      - "${PROJECT_ROOT}"
+
+    # Denied paths (higher priority than allowed)
+    deniedPaths:
+      - "${PROJECT_ROOT}/.git"
+      - "${PROJECT_ROOT}/packages"
+
+    # Forbidden file patterns (glob patterns)
+    forbiddenPatterns:
+      - "**/*.dll"          # Compiled binaries
+      - "**/*.exe"          # Executables
+      - "**/*.pdb"          # Debug symbols
+      - "**/secrets.json"   # Secrets
+      - "**/.env*"          # Environment files
+      - "**/appsettings.*.json"  # Config with secrets
+
+  auditLog:
+    # Enable audit logging (recommended: true)
+    enabled: true
+
+    # Path to audit log file
+    path: ".codemod-agent/audit.jsonl"
+
+    # Log level: minimal, standard, detailed
+    logLevel: "minimal"
+
+# Build and Test Configuration
+buildTest:
+  build:
+    # Build command
+    command: "dotnet build"
+
+    # Working directory for build
+    workingDir: "${PROJECT_ROOT}"
+
+    # Optional: Timeout in milliseconds
+    timeout: 300000  # 5 minutes
+
+  test:
+    # Test command
+    command: "dotnet test --no-build"
+
+    # Working directory for tests
+    workingDir: "${PROJECT_ROOT}"
+
+    # Optional: Timeout in milliseconds
+    timeout: 600000  # 10 minutes
+
+# Orchestration Settings
+orchestration:
+  # Number of files to process in each batch
+  batchSize: 5
+
+  # Maximum concurrent agents
+  maxConcurrentAgents: 5
+
+  # Maximum retries per file
+  maxRetriesPerFile: 3
+
+  # Checkpoint file for resuming
+  checkpointPath: ".codemod-agent/checkpoint.json"
+
+  # Delay between batches (milliseconds)
+  batchDelay: 1000
+
+# Example: .NET Framework to .NET SDK Migration
+# Uncomment and customize for your project
+
+# conversionRules:
+#   - name: "Update using statements"
+#     pattern: "using System\\.Data\\.SqlClient"
+#     replacement: "using Microsoft.Data.SqlClient"
+#
+#   - name: "Update project files"
+#     pattern: "<TargetFrameworkVersion>.*</TargetFrameworkVersion>"
+#     replacement: "<TargetFramework>net8.0</TargetFramework>"
